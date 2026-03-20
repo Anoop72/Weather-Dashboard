@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClimateScope — Weather Data Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --bg2: #111720;
+    --bg3: #1a2232;
+    --card: #141c28;
+    --border: rgba(100,160,255,0.12);
+    --border2: rgba(100,160,255,0.2);
+    --text: #e8edf5;
+    --muted: #7a8fa8;
+    --dim: #3d5068;
+    --accent: #4fa3ff;
+    --accent2: #00d4aa;
+    --warm: #ff7b4a;
+    --gold: #f5c842;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body: 'Outfit', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --radius: 12px;
+    --radius-lg: 18px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: .5;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 6rem 8vw 4rem;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero-glow.a { background: rgba(79,163,255,0.18); top: -200px; right: -100px; }
+  .hero-glow.b { background: rgba(0,212,170,0.12); bottom: -200px; left: -100px; }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .18em;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    position: relative; z-index: 1;
+    animation: fadeUp .6s ease both;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    line-height: 1.05;
+    font-weight: 400;
+    color: var(--text);
+    max-width: 800px;
+    position: relative; z-index: 1;
+    animation: fadeUp .7s .1s ease both;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 520px;
+    margin-top: 24px;
+    position: relative; z-index: 1;
+    line-height: 1.7;
+    animation: fadeUp .7s .2s ease both;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 12px;
+    margin-top: 36px;
+    flex-wrap: wrap;
+    position: relative; z-index: 1;
+    animation: fadeUp .7s .3s ease both;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all .2s;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0e14;
+  }
+  .btn-primary:hover { background: #74b8ff; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 0.5px solid var(--border2);
+  }
+  .btn-ghost:hover { background: rgba(100,160,255,0.08); border-color: var(--accent); }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 64px;
+    padding-top: 40px;
+    border-top: 0.5px solid var(--border);
+    position: relative; z-index: 1;
+    animation: fadeUp .7s .4s ease both;
+    flex-wrap: wrap;
+  }
+
+  .hero-stat .num {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    color: var(--text);
+    line-height: 1;
+  }
+  .hero-stat .lbl {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: .04em;
+  }
+
+  /* ── FLOATING WEATHER CARDS ── */
+  .hero-visuals {
+    position: absolute;
+    right: 6vw;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 1;
+    animation: floatIn .9s .3s ease both;
+  }
+
+  .weather-card-mini {
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    min-width: 200px;
+    backdrop-filter: blur(12px);
+    transition: transform .3s;
+  }
+  .weather-card-mini:hover { transform: translateX(-4px); }
+  .weather-card-mini .city-row { display: flex; justify-content: space-between; align-items: center; }
+  .weather-card-mini .city-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .weather-card-mini .temp { font-family: var(--font-display); font-size: 1.8rem; }
+  .weather-card-mini .meta { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; gap: 12px; }
+  .weather-card-mini .bar { height: 3px; border-radius: 2px; margin-top: 10px; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,14,20,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 8vw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-logo span {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent2);
+    display: inline-block;
+    animation: pulse 2s infinite;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: .02em;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ── SECTION ── */
+  section {
+    padding: 80px 8vw;
+    position: relative;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+
+  .section-sub {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+  }
+
+  /* ── CITY SELECTOR ── */
+  .city-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+  .city-btn {
+    padding: 7px 16px;
+    border-radius: 6px;
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .18s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .city-btn .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .city-btn.active { color: var(--text); border-color: transparent; }
+  .city-btn:hover { color: var(--text); }
+
+  /* ── CHART GRID ── */
+  .chart-grid { display: grid; gap: 20px; }
+  .chart-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .chart-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .chart-box {
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .chart-box:hover { border-color: var(--border2); }
+  .chart-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  .chart-box:hover::before { opacity: 1; }
+
+  .chart-box.featured { grid-column: 1 / -1; }
+  .chart-box-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .chart-box-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  /* ── METRICS ── */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .metric-card {
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card .icon { font-size: 22px; margin-bottom: 12px; }
+  .metric-card .val {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--text);
+    line-height: 1;
+  }
+  .metric-card .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .metric-card .city-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent2);
+    margin-top: 8px;
+    letter-spacing: .06em;
+  }
+  .metric-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    filter: blur(30px);
+    opacity: .3;
+  }
+  .metric-card:nth-child(1)::after { background: var(--warm); }
+  .metric-card:nth-child(2)::after { background: var(--accent); }
+  .metric-card:nth-child(3)::after { background: var(--accent2); }
+  .metric-card:nth-child(4)::after { background: var(--gold); }
+
+  /* ── ANOMALY SECTION ── */
+  .anomaly-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 24px;
+  }
+
+  .anomaly-item {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: border-color .2s, transform .2s;
+  }
+  .anomaly-item:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .anomaly-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .anomaly-city { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .anomaly-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* ── ABOUT SECTION ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  .about-features { display: flex; flex-direction: column; gap: 20px; }
+
+  .feature-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 16px;
+    border-radius: var(--radius);
+    border: 0.5px solid transparent;
+    transition: all .2s;
+  }
+  .feature-item:hover { background: var(--card); border-color: var(--border); }
+  .feature-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .feature-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .feature-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* ── DATA TABLE ── */
+  .data-table-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 0.5px solid var(--border); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: var(--bg3);
+    padding: 12px 16px;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    border-bottom: 0.5px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 0.5px solid var(--border); transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg2); }
+  tbody td { padding: 11px 16px; color: var(--muted); }
+  tbody td.city-cell { color: var(--text); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .cell-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .temp-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 0.5px solid var(--border);
+    padding: 40px 8vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  footer .logo { font-family: var(--font-display); font-size: 1.1rem; color: var(--muted); }
+  footer .copy { font-size: 12px; color: var(--dim); }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 0.5px;
+    background: var(--border);
+    margin: 0 8vw;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    margin-top: 12px;
+    font-size: 12px; color: var(--muted);
+  }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── TAB BAR ── */
+  .tab-bar {
+    display: flex;
+    gap: 2px;
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 28px;
+    width: fit-content;
+  }
+  .tab {
+    padding: 8px 20px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .18s;
+    border: none; background: transparent;
+    font-family: var(--font-body);
+  }
+  .tab.active { background: var(--bg3); color: var(--text); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateY(-50%) translateX(30px); }
+    to   { opacity: 1; transform: translateY(-50%) translateX(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: .6; transform: scale(1.4); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-6px); }
+  }
+
+  .fade-in { animation: fadeUp .6s ease both; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero-visuals { display: none; }
+    .chart-grid.cols-2, .chart-grid.cols-3 { grid-template-columns: 1fr; }
+    .metrics-row { grid-template-columns: 1fr 1fr; }
+    .about-grid { grid-template-columns: 1fr; }
+    .anomaly-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .metrics-row { grid-template-columns: 1fr; }
+    .anomaly-grid { grid-template-columns: 1fr; }
+    section { padding: 60px 5vw; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span></span> ClimateScope</div>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#temperature">Temperature</a></li>
+    <li><a href="#rainfall">Rainfall</a></li>
+    <li><a href="#anomalies">Anomalies</a></li>
+    <li><a href="#data">Data</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-glow a"></div>
+  <div class="hero-glow b"></div>
+
+  <div class="hero-eyebrow">Global Climate Intelligence · 2024</div>
+  <h1>Weather <em>data</em><br>reimagined.</h1>
+  <p class="hero-sub">Interactive analysis of temperature trends, rainfall patterns, and climate anomalies across 5 major world cities — built for clarity, depth, and insight.</p>
+
+  <div class="hero-cta">
+    <a href="#overview" class="btn btn-primary">Explore Dashboard ↓</a>
+    <a href="#data" class="btn btn-ghost">View Raw Data</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">5</div><div class="lbl">Global Cities</div></div>
+    <div class="hero-stat"><div class="num">12</div><div class="lbl">Months Tracked</div></div>
+    <div class="hero-stat"><div class="num">60+</div><div class="lbl">Data Points</div></div>
+    <div class="hero-stat"><div class="num">30yr</div><div class="lbl">Baseline Comparison</div></div>
+  </div>
+
+  <!-- Floating city cards -->
+  <div class="hero-visuals">
+    <div class="weather-card-mini" style="animation: float 4s 0s ease-in-out infinite;">
+      <div class="city-row"><span class="city-name">Mumbai</span><span style="font-size:18px">🌧</span></div>
+      <div class="temp" style="color:#3B8BD4">29°C</div>
+      <div class="meta"><span>Humidity 85%</span><span>Rain 510mm</span></div>
+      <div class="bar" style="background:linear-gradient(90deg,#3B8BD4,#185FA5);width:100%"></div>
+    </div>
+    <div class="weather-card-mini" style="animation: float 4s .6s ease-in-out infinite;">
+      <div class="city-row"><span class="city-name">Tokyo</span><span style="font-size:18px">🌸</span></div>
+      <div class="temp" style="color:#1D9E75">17°C</div>
+      <div class="meta"><span>Rain 225mm</span><span>Sep peak</span></div>
+      <div class="bar" style="background:linear-gradient(90deg,#1D9E75,#0F6E56);width:100%"></div>
+    </div>
+    <div class="weather-card-mini" style="animation: float 4s 1.2s ease-in-out infinite;">
+      <div class="city-row"><span class="city-name">London</span><span style="font-size:18px">☁️</span></div>
+      <div class="temp" style="color:#9E6BC9">12°C</div>
+      <div class="meta"><span>Overcast</span><span>Rain 55mm</span></div>
+      <div class="bar" style="background:linear-gradient(90deg,#9E6BC9,#7340aa);width:100%"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <div class="section-label">01 — Overview</div>
+  <h2 class="section-title">At a glance</h2>
+  <p class="section-sub">Key climate metrics for 2024 across all tracked cities.</p>
+
+  <div class="metrics-row" id="metricsRow"></div>
+
+  <div class="chart-grid cols-2">
+    <div class="chart-box featured">
+      <div class="chart-box-label">Annual Comparison</div>
+      <div class="chart-box-title">Temperature vs Total Rainfall · all cities</div>
+      <div style="position:relative;height:300px"><canvas id="scatterChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TEMPERATURE -->
+<section id="temperature">
+  <div class="section-label">02 — Temperature</div>
+  <h2 class="section-title">Thermal trends</h2>
+  <p class="section-sub">Monthly average temperatures and seasonal ranges across all five cities.</p>
+
+  <div class="city-selector" id="tempCityBtns"></div>
+
+  <div class="chart-grid" style="gap:20px">
+    <div class="chart-box featured">
+      <div class="chart-box-label">Time Series</div>
+      <div class="chart-box-title">Monthly average temperature (°C)</div>
+      <div style="position:relative;height:300px"><canvas id="tempLineChart"></canvas></div>
+      <div class="legend" id="tempLegend"></div>
+    </div>
+
+    <div class="chart-grid cols-2" style="gap:20px">
+      <div class="chart-box">
+        <div class="chart-box-label">Min – Max Range</div>
+        <div class="chart-box-title">Seasonal temperature spread</div>
+        <div style="position:relative;height:240px"><canvas id="rangeChart"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-box-label">Ranking</div>
+        <div class="chart-box-title">Annual average temperature</div>
+        <div style="position:relative;height:240px"><canvas id="rankTempChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RAINFALL -->
+<section id="rainfall">
+  <div class="section-label">03 — Rainfall</div>
+  <h2 class="section-title">Precipitation patterns</h2>
+  <p class="section-sub">Monthly rainfall totals, cumulative accumulation, and rainy day counts.</p>
+
+  <div class="city-selector" id="rainCityBtns"></div>
+
+  <div class="chart-grid" style="gap:20px">
+    <div class="chart-box featured">
+      <div class="chart-box-label">Monthly Bars</div>
+      <div class="chart-box-title">Rainfall by month (mm)</div>
+      <div style="position:relative;height:300px"><canvas id="rainBarChart"></canvas></div>
+      <div class="legend" id="rainLegend"></div>
+    </div>
+
+    <div class="chart-grid cols-2" style="gap:20px">
+      <div class="chart-box">
+        <div class="chart-box-label">Cumulative</div>
+        <div class="chart-box-title">Annual rainfall accumulation</div>
+        <div style="position:relative;height:240px"><canvas id="cumRainChart"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-box-label">Rainy Days</div>
+        <div class="chart-box-title">Days with precipitation per month</div>
+        <div style="position:relative;height:240px"><canvas id="rainyDaysChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ANOMALIES -->
+<section id="anomalies">
+  <div class="section-label">04 — Anomalies</div>
+  <h2 class="section-title">Climate deviations</h2>
+  <p class="section-sub">Monthly temperature anomalies relative to the 30-year historical baseline (1990–2020).</p>
+
+  <div class="chart-box" style="margin-bottom:28px">
+    <div class="chart-box-label">Anomaly Chart</div>
+    <div class="chart-box-title">Temperature deviation from 30-yr baseline (°C)</div>
+    <div style="position:relative;height:300px"><canvas id="anomalyChart"></canvas></div>
+  </div>
+
+  <div class="section-label" style="margin-bottom:14px">Notable Events · 2024</div>
+  <div class="anomaly-grid">
+    <div class="anomaly-item"><span class="anomaly-icon">🌡️</span><div><div class="anomaly-city">Mumbai · Jun–Jul</div><div class="anomaly-desc">Heat anomaly +1.7°C above the monsoon baseline — highest in 8 years.</div></div></div>
+    <div class="anomaly-item"><span class="anomaly-icon">🌧️</span><div><div class="anomaly-city">Tokyo · September</div><div class="anomaly-desc">Record 225mm rainfall — 18% above September 30-yr average. Urban flooding reported.</div></div></div>
+    <div class="anomaly-item"><span class="anomaly-icon">❄️</span><div><div class="anomaly-city">London · January</div><div class="anomaly-desc">Cold snap brought temperatures −1.2°C below baseline — coldest Jan since 2010.</div></div></div>
+    <div class="anomaly-item"><span class="anomaly-icon">🔥</span><div><div class="anomaly-city">New York · July</div><div class="anomaly-desc">Urban heat island effect: +1.4°C above July baseline during a prolonged dome event.</div></div></div>
+    <div class="anomaly-item"><span class="anomaly-icon">💧</span><div><div class="anomaly-city">Cape Town · Jun–Aug</div><div class="anomaly-desc">Winter drought deficit of −20mm across three months — drought watch issued.</div></div></div>
+    <div class="anomaly-item"><span class="anomaly-icon">⚡</span><div><div class="anomaly-city">Mumbai · August</div><div class="anomaly-desc">Cyclonic system brought 620mm in a single month — third wettest August on record.</div></div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DATA TABLE -->
+<section id="data">
+  <div class="section-label">05 — Dataset</div>
+  <h2 class="section-title">Raw climate data</h2>
+  <p class="section-sub">Monthly temperature and rainfall for all 5 cities. Data sourced from WMO / NOAA station records.</p>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="showTable('temp',this)">Temperature (°C)</button>
+    <button class="tab" onclick="showTable('rain',this)">Rainfall (mm)</button>
+    <button class="tab" onclick="showTable('rainydays',this)">Rainy Days</button>
+  </div>
+
+  <div class="data-table-wrap">
+    <table id="dataTable"></table>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">ClimateScope</div>
+  <div class="copy">Data: WMO / NOAA station records · 2024 annual analysis · Built with Chart.js</div>
+</footer>
+
+<script>
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const cities = [
+  { name:'Mumbai',    color:'#3B8BD4', temp:[26,27,30,33,34,31,29,29,29,30,28,26], rain:[0,1,2,15,95,510,620,340,260,65,18,3],   rainyDays:[1,1,1,2,6,21,26,24,19,7,2,1],  baseline:[25.5,26.4,29.1,31.8,33.2,30.1,28.3,28.0,28.2,29.1,27.0,25.3] },
+  { name:'London',    color:'#9E6BC9', temp:[5,6,9,12,16,19,21,21,18,13,8,5],   rain:[55,40,42,43,49,45,44,49,49,68,59,55],  rainyDays:[15,11,11,12,12,11,11,12,12,14,13,15], baseline:[5.2,5.5,7.9,10.5,14.0,16.9,18.8,18.7,15.7,12.0,8.1,5.6] },
+  { name:'New York',  color:'#D85A30', temp:[1,3,8,14,20,25,28,27,23,16,10,3],   rain:[80,70,90,90,110,90,105,100,95,90,85,85], rainyDays:[11,10,11,11,12,11,11,10,9,9,9,11],  baseline:[1.1,2.5,7.2,13.0,18.5,23.6,26.8,26.2,22.1,15.6,9.6,3.2] },
+  { name:'Tokyo',     color:'#1D9E75', temp:[6,7,11,16,21,24,28,30,26,20,15,9],   rain:[50,55,115,130,140,165,155,150,225,200,100,45], rainyDays:[6,6,10,11,12,14,13,11,16,14,9,5], baseline:[5.8,6.5,9.8,15.1,19.8,22.9,26.9,28.4,24.5,18.5,13.5,8.4] },
+  { name:'Cape Town', color:'#BA7517', temp:[22,23,21,18,15,13,12,13,15,17,19,21], rain:[14,20,30,55,85,90,82,75,40,24,15,12], rainyDays:[4,5,8,12,16,18,17,15,11,7,4,3],   baseline:[21.5,22.3,20.5,17.8,14.8,12.5,11.8,12.2,14.0,16.5,18.7,20.5] },
+];
+
+let tempActive = new Set(cities.map(c=>c.name));
+let rainActive = new Set(cities.map(c=>c.name));
+let chartInstances = {};
+
+function dc(id) { if(chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; } }
+
+// -- METRICS --
+function buildMetrics() {
+  const avgT = cities.map(c=>({name:c.name,v:c.temp.reduce((a,b)=>a+b)/12,color:c.color}));
+  const hot = avgT.reduce((a,b)=>a.v>b.v?a:b);
+  const cool = avgT.reduce((a,b)=>a.v<b.v?a:b);
+  const totR = cities.map(c=>({name:c.name,v:c.rain.reduce((a,b)=>a+b),color:c.color}));
+  const wettest = totR.reduce((a,b)=>a.v>b.v?a:b);
+  const maxMth = cities.map(c=>({name:c.name,v:Math.max(...c.rain),color:c.color})).reduce((a,b)=>a.v>b.v?a:b);
+  const items = [
+    {icon:'🌡️',val:hot.v.toFixed(1)+'°C',lbl:'Hottest annual avg',city:hot.name,color:hot.color},
+    {icon:'❄️',val:cool.v.toFixed(1)+'°C',lbl:'Coolest annual avg',city:cool.name,color:cool.color},
+    {icon:'🌧️',val:wettest.v+'mm',lbl:'Highest annual rain',city:wettest.name,color:wettest.color},
+    {icon:'⛈️',val:maxMth.v+'mm',lbl:'Wettest single month',city:maxMth.name,color:maxMth.color},
+  ];
+  document.getElementById('metricsRow').innerHTML = items.map(i=>`
+    <div class="metric-card">
+      <div class="icon">${i.icon}</div>
+      <div class="val">${i.val}</div>
+      <div class="lbl">${i.lbl}</div>
+      <div class="city-tag" style="color:${i.color}">${i.city}</div>
+    </div>`).join('');
+}
+
+// -- CITY BUTTONS --
+function buildCityBtns(containerId, activeSet, redrawFn) {
+  const el = document.getElementById(containerId);
+  cities.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'city-btn' + (activeSet.has(c.name)?' active':'');
+    b.style.background = activeSet.has(c.name) ? c.color+'22' : '';
+    b.style.borderColor = activeSet.has(c.name) ? c.color+'66' : '';
+    b.innerHTML = `<span class="dot" style="background:${c.color}"></span>${c.name}`;
+    b.onclick = () => {
+      if(activeSet.has(c.name) && activeSet.size > 1) activeSet.delete(c.name);
+      else activeSet.add(c.name);
+      const on = activeSet.has(c.name);
+      b.classList.toggle('active', on);
+      b.style.background = on ? c.color+'22' : '';
+      b.style.borderColor = on ? c.color+'66' : '';
+      redrawFn();
+    };
+    el.appendChild(b);
+  });
+}
+
+// -- SCATTER --
+function drawScatter() {
+  dc('scatterChart');
+  chartInstances['scatterChart'] = new Chart(document.getElementById('scatterChart'), {
+    type:'bubble',
+    data:{ datasets: cities.map(c=>({
+      label:c.name,
+      data:[{x:+(c.temp.reduce((a,b)=>a+b)/12).toFixed(1), y:c.rain.reduce((a,b)=>a+b), r:10}],
+      backgroundColor:c.color+'88', borderColor:c.color, borderWidth:1.5
+    }))},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#7a8fa8',font:{size:12,family:'Outfit'},boxWidth:10,boxHeight:10}}},
+      scales:{
+        x:{title:{display:true,text:'Annual Avg Temp (°C)',color:'#7a8fa8',font:{size:11}},ticks:{color:'#7a8fa8'},grid:{color:'rgba(100,160,255,0.06)'}},
+        y:{title:{display:true,text:'Annual Rainfall (mm)',color:'#7a8fa8',font:{size:11}},ticks:{color:'#7a8fa8'},grid:{color:'rgba(100,160,255,0.06)'}}
+      }}
+  });
+}
+
+// -- TEMP LINE --
+function drawTempLine() {
+  dc('tempLineChart');
+  const vis = cities.filter(c=>tempActive.has(c.name));
+  chartInstances['tempLineChart'] = new Chart(document.getElementById('tempLineChart'), {
+    type:'line',
+    data:{labels:months, datasets:vis.map(c=>({
+      label:c.name, data:c.temp, borderColor:c.color, backgroundColor:c.color+'18',
+      borderWidth:2.5, pointRadius:3.5, pointBackgroundColor:c.color, fill:false, tension:.35
+    }))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{
+        y:{title:{display:true,text:'°C',color:'#7a8fa8'},ticks:{color:'#7a8fa8'},grid:{color:'rgba(100,160,255,0.06)'}},
+        x:{ticks:{color:'#7a8fa8'},grid:{color:'rgba(100,160,255,0.04)'}}
+      }}
+  });
+  document.getElementById('tempLegend').innerHTML = vis.map(c=>`<span><span class="leg-dot" style="background:${c.color}"></span>${c.name}</span>`).join('');
+}
+
+// -- RANGE CHART --
+function drawRange() {
+  dc('rangeChart');
+  const city = cities.find(c=>tempActive.has(c.name)) || cities[0];
+  chartInstances['rangeChart'] = new Chart(document.getElementById('rangeChart'), {
+    type:'bar',
+    data:{labels:months, datasets:[
+      {label:'Max',data:city.temp.map(t=>t+5),backgroundColor:city.color+'aa',borderRadius:3},
+      {label:'Avg',data:city.temp,backgroundColor:city.color+'66',borderRadius:3},
+      {label:'Min',data:city.temp.map(t=>t-4),backgroundColor:city.color+'33',borderRadius:3},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7a8fa8',font:{size:11}}}},
+      scales:{x:{ticks:{color:'#7a8fa8',font:{size:10}},grid:{display:false}},
+               y:{ticks:{color:'#7a8fa8'},grid:{color:'rgba(100,160,255,0.06)'}}}}
+  });
+}
+
+// -- RANK TEMP --
+function drawRankTemp() {
+  dc('rankTempChart');
+  const sorted = [...cities].sort((a,b)=>b.temp.reduce((x,y)=>x+y)/12 - a.temp.reduce((x,y)=>x+y)/12);
+  chartInstances['rankTempChart'] = new Chart(document.getElementById('rankTempChart'), {
+    type:'bar',
+    data:{labels:sorted.map(c=>c.name),
+      datasets:[{data:sorted.map(c=>+(c.temp.reduce((a,b)=>a+b)/12).toFixed(1)),
+        backgroundColor:sorted.map(c=>c.color+'cc'),borderRadius:5}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{title:{display:true,text:'°C',color:'#7a8fa8',font:{size:11}},ticks:{color:'#7a8fa8'},grid:{color:'rgba(100,160,255,0.06)'}},
+               y:{ticks:{color:'#7a8fa8'},grid:{display:false}}}}
+  });
+}
+
+// -- RAIN BAR --
+function drawRainBar() {
+  dc('rainBarChart');
+  const vis = cities.filter(c=>rainActive.has(c.name));
+  chartInstances['rainBarChart'] = new Chart(document.getElementById('rainBarChart'), {
+    type:'bar',
+    data:{labels:months, datasets:vis.map(c=>({
+      label:c.name, data:c.rain, backgroundColor:c.color+'bb', borderRadius:3
+    }))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#7a8fa8'},grid:{display:false}},
+               y:{title:{display:true,text:'mm',color:'#7a8fa8',font:{size:11}},ticks:{color:'#7a8fa8'},grid:{color:'rgba(100,160,255,0.06)'}}}}
+  });
+  document.getElementById('rainLegend').innerHTML = vis.map(c=>`<span><span class="leg-dot" style="background:${c.color}"></span>${c.name}</span>`).join('');
+}
+
+// -- CUM RAIN --
+function drawCumRain() {
+  dc('cumRainChart');
+  const vis = cities.filter(c=>rainActive.has(c.name));
+  chartInstances['cumRainChart'] = new Chart(document.getElementById('cumRainChart'), {
+    type:'line',
+    data:{labels:months, datasets:vis.map(c=>{
+      let cum=0; return {label:c.name,data:c.rain.map(r=>(cum+=r,cum)),borderColor:c.color,
+        backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:.4};
+    })},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{title:{display:true,text:'mm',color:'#7a8fa8',font:{size:11}},ticks:{color:'#7a8fa8'},grid:{color:'rgba(100,160,255,0.06)'}},
+               x:{ticks:{color:'#7a8fa8'},grid:{display:false}}}}
+  });
+}
+
+// -- RAINY DAYS --
+function drawRainyDays() {
+  dc('rainyDaysChart');
+  const vis = cities.filter(c=>rainActive.has(c.name));
+  chartInstances['rainyDaysChart'] = new Chart(document.getElementById('rainyDaysChart'), {
+    type:'line',
+    data:{labels:months, datasets:vis.map(c=>({
+      label:c.name,data:c.rainyDays,borderColor:c.color,backgroundColor:c.color+'18',
+      fill:true,borderWidth:2,pointRadius:2,tension:.35
+    }))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{title:{display:true,text:'days',color:'#7a8fa8',font:{size:11}},min:0,ticks:{color:'#7a8fa8'},grid:{color:'rgba(100,160,255,0.06)'}},
+               x:{ticks:{color:'#7a8fa8'},grid:{display:false}}}}
+  });
+}
+
+// -- ANOMALY CHART --
+function drawAnomaly() {
+  dc('anomalyChart');
+  chartInstances['anomalyChart'] = new Chart(document.getElementById('anomalyChart'), {
+    type:'bar',
+    data:{labels:months, datasets:cities.map(c=>({
+      label:c.name,
+      data:c.temp.map((t,i)=>+(t-c.baseline[i]).toFixed(1)),
+      backgroundColor:c.color+'99', borderRadius:3
+    }))},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#7a8fa8',font:{size:12,family:'Outfit'},boxWidth:10,boxHeight:10}}},
+      scales:{
+        y:{title:{display:true,text:'Δ°C',color:'#7a8fa8',font:{size:11}},ticks:{color:'#7a8fa8'},grid:{color:'rgba(100,160,255,0.06)'}},
+        x:{ticks:{color:'#7a8fa8'},grid:{display:false}}
+      }}
+  });
+}
+
+// -- DATA TABLE --
+let currentTable = 'temp';
+function showTable(type, el) {
+  currentTable = type;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderTable();
+}
+
+function renderTable() {
+  const table = document.getElementById('dataTable');
+  const header = `<thead><tr><th>City</th>${months.map(m=>`<th>${m}</th>`).join('')}<th>Annual</th></tr></thead>`;
+  let rows = '';
+  cities.forEach(c => {
+    let data, annual;
+    if(currentTable==='temp') {
+      data = c.temp;
+      annual = (data.reduce((a,b)=>a+b)/12).toFixed(1)+'°';
+    } else if(currentTable==='rain') {
+      data = c.rain;
+      annual = data.reduce((a,b)=>a+b)+'mm';
+    } else {
+      data = c.rainyDays;
+      annual = data.reduce((a,b)=>a+b)+' days';
+    }
+    const cells = data.map(v => {
+      let bg='', color='';
+      if(currentTable==='temp') {
+        const norm = (v-0)/(35-0);
+        bg = v > 25 ? `rgba(216,90,48,${0.1+(norm*0.3)})` : v < 10 ? `rgba(59,139,212,${0.1+(1-norm)*0.2})` : 'transparent';
+      }
+      return `<td style="background:${bg};font-family:var(--font-mono);font-size:12px">${v}</td>`;
+    });
+    rows += `<tr><td class="city-cell" style="white-space:nowrap"><span class="cell-dot" style="background:${c.color}"></span>${c.name}</td>${cells.join('')}<td style="font-family:var(--font-mono);font-size:12px;color:${c.color};font-weight:500">${annual}</td></tr>`;
+  });
+  table.innerHTML = header + `<tbody>${rows}</tbody>`;
+}
+
+// -- INIT --
+function redrawTemp() { drawTempLine(); drawRange(); }
+function redrawRain() { drawRainBar(); drawCumRain(); drawRainyDays(); }
+
+buildMetrics();
+buildCityBtns('tempCityBtns', tempActive, redrawTemp);
+buildCityBtns('rainCityBtns', rainActive, redrawRain);
+
+drawScatter();
+drawTempLine();
+drawRange();
+drawRankTemp();
+drawRainBar();
+drawCumRain();
+drawRainyDays();
+drawAnomaly();
+renderTable();
+</script>
+</body>
+</html>

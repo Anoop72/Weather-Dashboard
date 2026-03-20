@@ -1,0 +1,61 @@
+city,month,month_num,temp_c,rainfall_mm,rainy_days,baseline_c,temp_anomaly_c
+Mumbai,Jan,1,26,0,1,25.5,0.5
+Mumbai,Feb,2,27,1,1,26.4,0.6
+Mumbai,Mar,3,30,2,1,29.1,0.9
+Mumbai,Apr,4,33,15,2,31.8,1.2
+Mumbai,May,5,34,95,6,33.2,0.8
+Mumbai,Jun,6,31,510,21,30.1,0.9
+Mumbai,Jul,7,29,620,26,28.3,0.7
+Mumbai,Aug,8,29,340,24,28.0,1.0
+Mumbai,Sep,9,29,260,19,28.2,0.8
+Mumbai,Oct,10,30,65,7,29.1,0.9
+Mumbai,Nov,11,28,18,2,27.0,1.0
+Mumbai,Dec,12,26,3,1,25.3,0.7
+London,Jan,1,5,55,15,5.2,-0.2
+London,Feb,2,6,40,11,5.5,0.5
+London,Mar,3,9,42,11,7.9,1.1
+London,Apr,4,12,43,12,10.5,1.5
+London,May,5,16,49,12,14.0,2.0
+London,Jun,6,19,45,11,16.9,2.1
+London,Jul,7,21,44,11,18.8,2.2
+London,Aug,8,21,49,12,18.7,2.3
+London,Sep,9,18,49,12,15.7,2.3
+London,Oct,10,13,68,14,12.0,1.0
+London,Nov,11,8,59,13,8.1,-0.1
+London,Dec,12,5,55,15,5.6,-0.6
+New York,Jan,1,1,80,11,1.1,-0.1
+New York,Feb,2,3,70,10,2.5,0.5
+New York,Mar,3,8,90,11,7.2,0.8
+New York,Apr,4,14,90,11,13.0,1.0
+New York,May,5,20,110,12,18.5,1.5
+New York,Jun,6,25,90,11,23.6,1.4
+New York,Jul,7,28,105,11,26.8,1.2
+New York,Aug,8,27,100,10,26.2,0.8
+New York,Sep,9,23,95,9,22.1,0.9
+New York,Oct,10,16,90,9,15.6,0.4
+New York,Nov,11,10,85,9,9.6,0.4
+New York,Dec,12,3,85,11,3.2,-0.2
+Tokyo,Jan,1,6,50,6,5.8,0.2
+Tokyo,Feb,2,7,55,6,6.5,0.5
+Tokyo,Mar,3,11,115,10,9.8,1.2
+Tokyo,Apr,4,16,130,11,15.1,0.9
+Tokyo,May,5,21,140,12,19.8,1.2
+Tokyo,Jun,6,24,165,14,22.9,1.1
+Tokyo,Jul,7,28,155,13,26.9,1.1
+Tokyo,Aug,8,30,150,11,28.4,1.6
+Tokyo,Sep,9,26,225,16,24.5,1.5
+Tokyo,Oct,10,20,200,14,18.5,1.5
+Tokyo,Nov,11,15,100,9,13.5,1.5
+Tokyo,Dec,12,9,45,5,8.4,0.6
+Cape Town,Jan,1,22,14,4,21.5,0.5
+Cape Town,Feb,2,23,20,5,22.3,0.7
+Cape Town,Mar,3,21,30,8,20.5,0.5
+Cape Town,Apr,4,18,55,12,17.8,0.2
+Cape Town,May,5,15,85,16,14.8,0.2
+Cape Town,Jun,6,13,90,18,12.5,0.5
+Cape Town,Jul,7,12,82,17,11.8,0.2
+Cape Town,Aug,8,13,75,15,12.2,0.8
+Cape Town,Sep,9,15,40,11,14.0,1.0
+Cape Town,Oct,10,17,24,7,16.5,0.5
+Cape Town,Nov,11,19,15,4,18.7,0.3
+Cape Town,Dec,12,21,12,3,20.5,0.5

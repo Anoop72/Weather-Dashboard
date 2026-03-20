@@ -1,0 +1,6 @@
+city,country,climate_type,annual_avg_temp_c,max_monthly_temp_c,min_monthly_temp_c,temp_range_c,annual_rainfall_mm,max_monthly_rain_mm,annual_rainy_days
+Mumbai,India,Tropical Monsoon,29.3,34,26,8,1929,620,111
+Tokyo,Japan,Humid Subtropical,17.8,30,6,24,1530,225,117
+New York,United States,Humid Continental,14.8,28,1,27,1090,110,114
+Cape Town,South Africa,Mediterranean,17.3,23,12,11,542,90,104
+London,United Kingdom,Oceanic,12.8,21,5,16,598,68,149
