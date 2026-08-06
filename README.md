@@ -39,7 +39,7 @@ Just open `index.html` in any modern browser. Zero dependencies, fully self-cont
 ```bash
 # 1. Clone the repo
 git clone https://github.com/Anoop72/Weather-Dashboard.git
-cd climatescope
+cd Weather-Dashboard
 
 # 2. Install dependencies
 pip install -r requirements.txt
