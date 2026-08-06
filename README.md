@@ -38,7 +38,7 @@ Just open `index.html` in any modern browser. Zero dependencies, fully self-cont
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/YOUR_USERNAME/climatescope.git
+git clone https://github.com/Anoop72/Weather-Dashboard.git
 cd climatescope
 
 # 2. Install dependencies
